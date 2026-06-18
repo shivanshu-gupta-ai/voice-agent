@@ -1,4 +1,4 @@
-# SkyOwl Nova Sonic Voice
+# SkyOwl Nova Sonic Voice Agent using Twilio Phone Number
 
 Standalone **speech-to-speech** voice agent for SkyOwl Airlines using:
 
@@ -219,20 +219,20 @@ flowchart LR
 
 ## AWS services reference
 
-| Service | Role in this project |
-|---------|---------------------|
-| **Amazon Bedrock** | Nova Sonic speech-to-speech (`InvokeModelWithBidirectionalStream`) |
-| **ECS Fargate** | Runs FastAPI container (`nova-voice` service) |
-| **ECR** | Stores Docker image (`:nova-voice` tag) |
-| **CloudFront** | Public HTTPS/WSS endpoint for Twilio webhooks and Media Streams |
-| **ALB** | Routes HTTP + WebSocket to ECS tasks |
-| **AWS WAF** | Rate limiting on CloudFront |
-| **DynamoDB** | `SkyOwlNovaReservations`, `SkyOwlNovaFlights` for agent tools |
-| **Secrets Manager** | `TWILIO_API_KEY`, `TWILIO_API_SECRET`, `TWILIO_AUTH_TOKEN` |
-| **CloudWatch Logs** | ECS container logs (`/ecs/SkyOwlNova-nova-voice`) |
-| **S3** | ALB + CloudFront access logs; CodeBuild source zip |
-| **CodeBuild** | Builds and pushes container (no local Docker required) |
-| **IAM** | ECS task role: Bedrock invoke + DynamoDB read/write |
+| Service             | Role in this project                                               |
+| ------------------- | ------------------------------------------------------------------ |
+| **Amazon Bedrock**  | Nova Sonic speech-to-speech (`InvokeModelWithBidirectionalStream`) |
+| **ECS Fargate**     | Runs FastAPI container (`nova-voice` service)                      |
+| **ECR**             | Stores Docker image (`:nova-voice` tag)                            |
+| **CloudFront**      | Public HTTPS/WSS endpoint for Twilio webhooks and Media Streams    |
+| **ALB**             | Routes HTTP + WebSocket to ECS tasks                               |
+| **AWS WAF**         | Rate limiting on CloudFront                                        |
+| **DynamoDB**        | `SkyOwlNovaReservations`, `SkyOwlNovaFlights` for agent tools      |
+| **Secrets Manager** | `TWILIO_API_KEY`, `TWILIO_API_SECRET`, `TWILIO_AUTH_TOKEN`         |
+| **CloudWatch Logs** | ECS container logs (`/ecs/SkyOwlNova-nova-voice`)                  |
+| **S3**              | ALB + CloudFront access logs; CodeBuild source zip                 |
+| **CodeBuild**       | Builds and pushes container (no local Docker required)             |
+| **IAM**             | ECS task role: Bedrock invoke + DynamoDB read/write                |
 
 **Not used** (unlike the Conversation Relay reference project): Bedrock AgentCore Runtime, AgentCore Memory, Gateway/MCP, separate TAC server.
 
@@ -240,14 +240,14 @@ flowchart LR
 
 ## API endpoints
 
-| Endpoint | Method | Purpose |
-|----------|--------|---------|
-| `/incoming-call` | GET, POST | Twilio voice webhook → returns TwiML with `<Stream>` |
-| `/media-stream` | WebSocket | Twilio Media Streams audio bridge |
-| `/ws` | WebSocket | Browser config-first voice client |
-| `/outbound-call` | POST | Initiate outbound call via Twilio REST API |
-| `/health`, `/ping` | GET | Health checks (ALB + AgentCore compat) |
-| `/invocations` | POST | AgentCore protocol stub (points clients to `/ws`) |
+| Endpoint           | Method    | Purpose                                              |
+| ------------------ | --------- | ---------------------------------------------------- |
+| `/incoming-call`   | GET, POST | Twilio voice webhook → returns TwiML with `<Stream>` |
+| `/media-stream`    | WebSocket | Twilio Media Streams audio bridge                    |
+| `/ws`              | WebSocket | Browser config-first voice client                    |
+| `/outbound-call`   | POST      | Initiate outbound call via Twilio REST API           |
+| `/health`, `/ping` | GET       | Health checks (ALB + AgentCore compat)               |
+| `/invocations`     | POST      | AgentCore protocol stub (points clients to `/ws`)    |
 
 ---
 
@@ -281,18 +281,20 @@ make dev
 make client
 ```
 
-Open http://localhost:8000, click **Start Conversation**, and say: *"My confirmation code is ABC123, last name Smith."*
+Open http://localhost:8000, click **Start Conversation**, and say: _"My confirmation code is ABC123, last name Smith."_
 
 ---
 
 ## Local phone test (ngrok)
 
 **Terminal 1:**
+
 ```bash
 make dev
 ```
 
 **Terminal 2:**
+
 ```bash
 make run-ngrok
 ```
@@ -302,6 +304,7 @@ This tunnels port 8080, sets `PUBLIC_HOST` in `.env`, and updates the Twilio web
 > Switching the webhook moves your Twilio number away from the old Conversation Relay app (`/twiml`). Only one project owns the number at a time.
 
 Manual webhook update:
+
 ```bash
 make setup-twilio HOST=abc123.ngrok-free.app
 ```
@@ -336,12 +339,12 @@ make deploy-production
 
 `deploy-production` runs, in order:
 
-| Step | Command | What it does |
-|------|---------|--------------|
-| 1 | `make sync-secrets` | Deploy CDK Secrets stack; upload Twilio creds to Secrets Manager |
-| 2 | `make setup-aws` | Deploy DynamoDB tables (CDK Data stack); seed demo data |
-| 3 | `make build-push-ecr` | Zip source → S3 → CodeBuild → push image to ECR (`:nova-voice`) |
-| 4 | `make run-cloudfront` | Deploy ECS + ALB + CloudFront; force ECS redeploy; update Twilio webhook |
+| Step | Command               | What it does                                                             |
+| ---- | --------------------- | ------------------------------------------------------------------------ |
+| 1    | `make sync-secrets`   | Deploy CDK Secrets stack; upload Twilio creds to Secrets Manager         |
+| 2    | `make setup-aws`      | Deploy DynamoDB tables (CDK Data stack); seed demo data                  |
+| 3    | `make build-push-ecr` | Zip source → S3 → CodeBuild → push image to ECR (`:nova-voice`)          |
+| 4    | `make run-cloudfront` | Deploy ECS + ALB + CloudFront; force ECS redeploy; update Twilio webhook |
 
 ### Step-by-step (manual)
 
@@ -354,10 +357,10 @@ make run-cloudfront    # Full stack + webhook update
 
 ### CDK stacks deployed
 
-| Stack | Resources |
-|-------|-----------|
-| `SkyOwlNova-Secrets` | Secrets Manager secret for Twilio API credentials |
-| `SkyOwlNova-Data` | DynamoDB `SkyOwlNovaReservations`, `SkyOwlNovaFlights` |
+| Stack                         | Resources                                                     |
+| ----------------------------- | ------------------------------------------------------------- |
+| `SkyOwlNova-Secrets`          | Secrets Manager secret for Twilio API credentials             |
+| `SkyOwlNova-Data`             | DynamoDB `SkyOwlNovaReservations`, `SkyOwlNovaFlights`        |
 | `SkyOwlNova-ServerCloudFront` | VPC, ECS Fargate, ALB, CloudFront, WAF, ECR pull, autoscaling |
 
 ### Post-deploy outputs
@@ -406,21 +409,21 @@ make destroy-aws
 
 ## Environment variables
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `PROJECT_NAME` | Yes | CDK prefix (default: `SkyOwlNova`) |
-| `AWS_REGION` | Yes | Bedrock + infra region (default: `us-east-1`) |
-| `NOVA_MODEL_ID` | Yes | e.g. `amazon.nova-2-sonic-v1:0` |
-| `NOVA_VOICE_ID` | Yes | e.g. `tiffany`, `matthew`, `ruth` |
-| `TWILIO_ACCOUNT_SID` | Yes | Twilio account |
-| `TWILIO_AUTH_TOKEN` | Yes | Webhook updates + validation |
-| `TWILIO_API_KEY` | Yes | REST API (outbound calls) |
-| `TWILIO_API_SECRET` | Yes | REST API secret |
-| `TWILIO_PHONE_NUMBER` | Yes | E.164 format, e.g. `+15551234567` |
-| `PUBLIC_HOST` | Auto | ngrok or CloudFront domain (used in TwiML WSS URL) |
-| `OUTBOUND_TO_NUMBER` | Optional | Default outbound call target |
-| `DEPLOYMENT_MODE` | Optional | `production` enables stricter CDK settings |
-| `PORT` | Optional | Server port (default: `8080`) |
+| Variable              | Required | Description                                        |
+| --------------------- | -------- | -------------------------------------------------- |
+| `PROJECT_NAME`        | Yes      | CDK prefix (default: `SkyOwlNova`)                 |
+| `AWS_REGION`          | Yes      | Bedrock + infra region (default: `us-east-1`)      |
+| `NOVA_MODEL_ID`       | Yes      | e.g. `amazon.nova-2-sonic-v1:0`                    |
+| `NOVA_VOICE_ID`       | Yes      | e.g. `tiffany`, `matthew`, `ruth`                  |
+| `TWILIO_ACCOUNT_SID`  | Yes      | Twilio account                                     |
+| `TWILIO_AUTH_TOKEN`   | Yes      | Webhook updates + validation                       |
+| `TWILIO_API_KEY`      | Yes      | REST API (outbound calls)                          |
+| `TWILIO_API_SECRET`   | Yes      | REST API secret                                    |
+| `TWILIO_PHONE_NUMBER` | Yes      | E.164 format, e.g. `+15551234567`                  |
+| `PUBLIC_HOST`         | Auto     | ngrok or CloudFront domain (used in TwiML WSS URL) |
+| `OUTBOUND_TO_NUMBER`  | Optional | Default outbound call target                       |
+| `DEPLOYMENT_MODE`     | Optional | `production` enables stricter CDK settings         |
+| `PORT`                | Optional | Server port (default: `8080`)                      |
 
 Copy `.env.example` to `.env`. **Never commit `.env`** — it is gitignored.
 
@@ -428,11 +431,11 @@ Copy `.env.example` to `.env`. **Never commit `.env`** — it is gitignored.
 
 ## Test data (DynamoDB seed)
 
-| Code | Name | Loyalty |
-|------|------|---------|
-| ABC123 | Smith | Platinum |
-| DEF456 | Williams | Gold |
-| PQR789 | Johnson | Guest |
+| Code   | Name     | Loyalty  |
+| ------ | -------- | -------- |
+| ABC123 | Smith    | Platinum |
+| DEF456 | Williams | Gold     |
+| PQR789 | Johnson  | Guest    |
 
 ---
 
