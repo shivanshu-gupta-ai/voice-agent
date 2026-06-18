@@ -1,0 +1,1 @@
+"""SkyOwl Nova Sonic voice agent — Strands BidiAgent speech-to-speech."""

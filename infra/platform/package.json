@@ -1,0 +1,23 @@
+{
+  "name": "skyowl-nova-infra",
+  "version": "1.0.0",
+  "license": "MIT-0",
+  "description": "CDK — DynamoDB, Secrets, ECS + CloudFront for Nova Sonic voice",
+  "scripts": {
+    "build": "tsc",
+    "synth": "npx cdk synth",
+    "deploy": "npx cdk deploy"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.170.0",
+    "constructs": "^10.4.2",
+    "dotenv": "^16.4.7",
+    "source-map-support": "^0.5.21"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "ts-node": "^10.9.2",
+    "aws-cdk": "^2.170.0",
+    "@types/node": "^22.0.0"
+  }
+}

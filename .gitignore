@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Node / CDK
+node_modules/
+infra/platform/node_modules/
+infra/platform/cdk.out/
+infra/platform/cdk.context.json
+
+# Environment / secrets
+.env
+.env.bak
+.env.*
+!.env.example
+
+# Logs / OS
+*.log
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Test / lint caches
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
