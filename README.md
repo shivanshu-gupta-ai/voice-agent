@@ -149,11 +149,11 @@ sequenceDiagram
     participant Twilio as Twilio REST API
     participant PSTN as Recipient phone
 
-    Dev->>App: POST /outbound-call<br/>(or: make call)
-    App->>Twilio: calls.create(<br/>  to=OUTBOUND_TO_NUMBER,<br/>  from=TWILIO_PHONE_NUMBER,<br/>  twiml=&lt;same TwiML as inbound&gt;)
+    Dev->>App: POST /outbound-call<br/>or make call
+    App->>Twilio: calls.create<br/>to=OUTBOUND_TO_NUMBER<br/>from=TWILIO_PHONE_NUMBER<br/>twiml=same TwiML as inbound
     Twilio->>PSTN: Rings recipient
     PSTN->>Twilio: Answers
-    Note over Twilio,App: Same flow as inbound from step 5 onward<br/>(TwiML → WSS /media-stream → Nova Sonic)
+    Note over Twilio,App: Same flow as inbound from step 5 onward<br/>TwiML - WSS /media-stream - Nova Sonic
 ```
 
 ---
